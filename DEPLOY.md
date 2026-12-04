@@ -139,3 +139,22 @@ git push
 | 朋友网络打不开 onrender.com | 换 Railway/国内服务器，或让朋友用 4G/5G 试一下（部分校园网会拦） |
 | 想要看服务器状态 | 打开 `https://你的网址/api/health` 和 `https://你的网址/check` |
 | 需要排障连接状态 | 在 Render 环境变量里设 `DEBUG_TOKEN=随便一串密码`，然后访问 `https://你的网址/api/debug/rooms?token=那串密码` 看房间/连接快照 |
+
+---
+
+## 十、Railway 实际部署记录（已完成 ✅）
+
+当前线上地址：**https://love-letter-production-4837f7c8.up.railway.app**
+
+- 代码仓库：<https://github.com/orange383/love-letter>（公开）
+- 部署方式：Railway → New Project → Deploy from GitHub repo → orange383/love-letter
+- 配置：仓库里的 ailway.json 已指定 Node 构建、
+pm start、健康检查 /api/health
+- 域名：Settings → Networking → Public Networking → Generate Domain
+- 已验证：/api/health 200、静态资源全 200、冒烟测试 19/19、手机视口完整对局（创建/加入/观战/开局/出牌）
+
+### 以后更新代码
+
+1. 改完代码 git push 到 GitHub main 分支（或网页直接编辑）
+2. Railway 服务页 → **Deployments** → 右上角 **Deploy** → 选 **Deploy latest commit**
+3. 等 1–2 分钟重新部署完成（房间会重置）
