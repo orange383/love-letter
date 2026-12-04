@@ -670,14 +670,16 @@
     }
   }
 
-  /** 渲染「远程联机」地址（朋友不在同一 WiFi 时） */
+  /** 渲染「远程联机 / 邀请链接」地址（云端托管时直接用当前公网网址） */
   function renderRemoteHint() {
     var box = $('#lobby-remote');
     if (!box) return;
-    if (!S.tunnelUrl) { box.hidden = true; return; }
+    var hosted = isHosted();
+    var url = hosted ? (location.origin + '/room/' + encodeURIComponent(roomCode())) : S.tunnelUrl;
+    if (!url) { box.hidden = true; return; }
     box.hidden = false;
     var urlEl = $('#lobby-remote-url');
-    if (urlEl) urlEl.textContent = S.tunnelUrl;
+    if (urlEl) urlEl.textContent = url;
     var codeEl = $('#lobby-remote-room');
     if (codeEl) codeEl.textContent = S.lobby ? S.lobby.code : '';
   }
