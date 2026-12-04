@@ -87,7 +87,7 @@ node server.js
 
 ### 2.4 手机直接玩（云端部署，推荐）
 
-不想开电脑、也不想受隧道断流影响，可以把这套服务免费部署到云端（Render 免费实例 + GitLab 存代码，**都不需要 GitHub**）：
+不想开电脑、也不想受隧道断流影响，可以把这套服务免费部署到云端（Render 免费实例 + Codeberg 公开仓库，**都不需要 GitHub，也不用绑 Git 账号**）：
 
 - 一键部署教程：[DEPLOY.md](DEPLOY.md)
 - 部署后得到固定网址，所有手机打开就能创建/加入房间
@@ -234,8 +234,8 @@ love-letter/
 │   ├── sim.js         引擎测试：随机对局 + 关键牌效 + AI 全自动对局
 │   ├── server-test.js 服务器集成测试：真实 HTTP 全流程（含观战/踢人/心跳/托管）
 │   └── deployed-smoke.js  部署冒烟：对任意网址跑创建→加入→开局→出牌→观战→心跳
-├── render.yaml        Render 免费云部署配置（新加坡 / Free / /api/health）
-├── DEPLOY.md          手机直接玩：GitLab + Render 免费部署教程（不用 GitHub）
+├── render.yaml        Render 配置参考（新加坡 / Free / /api/health；用「公开仓库」方式部署时在网页里填同样的值即可）
+├── DEPLOY.md          手机直接玩：Codeberg + Render 免费部署教程（不用 GitHub）
 ├── package.json
 ├── 启动游戏.bat         双击启动（纯 ASCII 启动器，实际逻辑在 start-game.ps1）
 ├── start-game.ps1      启动服务器 + 2 秒后自动开浏览器
