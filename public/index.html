@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#132a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="情书">
+<meta name="description" content="情书 Love Letter 网页版：2–4 人手机联机桌游，打开网址就能玩。">
+<title>情书 · Love Letter 网页版</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="net-badge" class="net-badge" hidden></div>
+
+<div id="wake-overlay" class="wake-overlay" hidden>
+  <div class="wake-card">
+    <div class="wake-spinner"></div>
+    <div id="wake-text" class="wake-text">服务器正在唤醒…</div>
+    <div class="wake-sub">免费云端实例休眠后，第一次进入大约要 1 分钟，请稍等</div>
+  </div>
+</div>
+
+<div id="qr-modal" class="qr-modal" hidden>
+  <div class="qr-card">
+    <div class="qr-title">扫码加入房间</div>
+    <div id="qr-body" class="qr-body"></div>
+    <div id="qr-link" class="qr-link"></div>
+    <button id="qr-close" class="btn">关闭</button>
+  </div>
+</div>
+
+<!-- ================= 首页 ================= -->
+<section id="screen-home" class="screen">
+  <div class="home">
+    <div class="brand">
+      <div class="brand-icon">💌</div>
+      <h1>情书</h1>
+      <div class="brand-sub">LOVE LETTER · 网页版 · 最简可玩</div>
+    </div>
+
+    <div id="resume-banner" class="resume" hidden>
+      <span id="resume-text"></span>
+      <button id="btn-resume" class="btn small">回到房间</button>
+    </div>
+
+    <div class="home-grid">
+      <div class="panel">
+        <div class="panel-title"><span>🌐</span> 手机联机（推荐）</div>
+        <p class="panel-hint">创建房间，把邀请链接发到微信群；2–4 人，人齐即开。</p>
+        <label for="input-name">你的昵称</label>
+        <input id="input-name" type="text" maxlength="10" placeholder="例如：阿明" autocomplete="off">
+        <button id="btn-create-room" class="btn primary block">创建房间</button>
+        <div class="divider">或者加入朋友的房间</div>
+        <div class="join-row">
+          <input id="input-code" type="text" maxlength="6" placeholder="房间号，如 K7QM" autocomplete="off">
+        </div>
+        <div class="join-actions">
+          <button id="btn-join-room" class="btn primary">加入游戏</button>
+          <button id="btn-spectate-room" class="btn">👀 观战</button>
+        </div>
+        <p class="panel-hint">游戏开始后加入会自动进入观战席；观战只能看，不能出牌。</p>
+        <p id="home-remote-hint" class="panel-hint panel-hint-remote">
+          🌍 朋友不在同一 WiFi？双击 <b>远程联机.bat</b> 启动公网隧道，再把大厅里的「远程联机地址」发给他（第一次打开需要点一下 Continue to Site）。
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>🖥️</span> 本机轮流玩</div>
+        <p class="panel-hint">一台设备，2–4 人轮流操作。换人前会挡住手牌，不用担心被看到。</p>
+        <label for="input-local-names">玩家昵称（用逗号分隔）</label>
+        <input id="input-local-names" type="text" value="小明, 小红" maxlength="60" autocomplete="off">
+        <button id="btn-local-start" class="btn primary block">开始游戏</button>
+      </div>
+    </div>
+
+    <details class="rules-panel">
+      <summary>30 秒学会规则</summary>
+      <ul class="rules-list">
+        <li>每人先摸 1 张牌（2 人局会明置 3 张移出游戏，3/4 人局暗置 1 张）。</li>
+        <li>轮到你时摸 1 张，从 2 张里打 1 张，执行牌面效果。</li>
+        <li>目标：留到最后，或牌堆摸完时手牌最大——赢下这一小局得 1 枚爱心。</li>
+        <li>先集齐爱心者获胜：2 人 7 枚、3 人 5 枚、4 人 4 枚。</li>
+        <li>💡 手上有伯爵夫人 + 国王/王子时，必须打出伯爵夫人；弃掉公主直接出局。</li>
+      </ul>
+    </details>
+
+    <p class="footer-note">2–4 人 · 一局 5–15 分钟 · 无需注册</p>
+  </div>
+</section>
+
+<!-- ================= 房间大厅 ================= -->
+<section id="screen-lobby" class="screen" hidden>
+  <div class="lobby">
+    <div class="lobby-top">
+      <button id="btn-lobby-leave" class="btn ghost small">← 返回</button>
+      <span class="lobby-title">房间</span>
+      <button id="btn-lobby-copy" class="btn small">复制邀请链接</button>
+    </div>
+    <div id="lobby-code" class="lobby-code">----</div>
+    <p class="panel-hint">把房间号或邀请链接发给朋友，2–4 人就可以开始。</p>
+    <div class="lobby-share">
+      <button id="btn-lobby-share" class="btn primary">📤 分享邀请</button>
+      <button id="btn-lobby-qr" class="btn">🔳 二维码</button>
+    </div>
+    <p id="lobby-lan-hint" class="lobby-lan" hidden></p>
+    <p id="lobby-net-status" class="lobby-net-status" hidden></p>
+
+    <div id="lobby-remote" class="lobby-remote" hidden>
+      <div class="lobby-remote-title">🌍 邀请链接（不在同一 WiFi 也能玩）</div>
+      <div id="lobby-remote-url" class="lobby-remote-url"></div>
+      <div class="lobby-remote-note">
+        房间号 <b id="lobby-remote-room"></b> · 朋友打开链接会自动填房间号
+      </div>
+      <button id="btn-lobby-copy-remote" class="btn small">分享 / 复制邀请链接</button>
+    </div>
+
+    <details id="lobby-help" class="lobby-help">
+      <summary>📱 手机连不上？点这里看排查步骤</summary>
+      <ol class="lobby-help-list">
+        <li>手机和电脑必须连<strong>同一个 WiFi</strong>（手机别用流量）。电脑现在用的是下面这个 WiFi。</li>
+        <li><strong>朋友不在同一 WiFi</strong>：在电脑上双击 <code>远程联机.bat</code> 启动公网隧道，大厅里会出现「远程联机地址」，把它发给朋友即可（对方第一次打开点 Continue to Site）。</li>
+        <li><strong>防陌生人</strong>：房主在大厅里可以点「移除」把不受欢迎的人踢出去；游戏开始后新加入的人会自动进观战席，不能出牌。</li>
+        <li><strong>观战席</strong>：输入房间号后可以选「加入游戏」或「👀 观战」；观众能看到牌桌和公开战报，但看不到任何人的手牌。</li>
+        <li><strong>掉线托管</strong>：有人掉线后，轮到他时 AI 会自动代打；人一回来就立刻还给本人。</li>
+        <li><strong>电脑换过 WiFi / 开过热点后，地址会变</strong>：旧地址会一直打不开，以大厅里显示的新地址为准（会自动更新）。</li>
+        <li>地址必须是 <code>http://</code> 开头（不是 https），带上端口 <code>:8123</code>，例如 <code>http://10.1.2.3:8123</code>。</li>
+        <li>在微信 / QQ 里打不开：点右上角「…」→「在浏览器打开」。</li>
+        <li><strong>电脑防火墙</strong>拦截是最常见原因：右键 <code>放行防火墙.bat</code> → 以管理员身份运行，然后重试。</li>
+        <li>校园网 / 公司 WiFi 常禁止设备互访：电脑「设置 → 网络和 Internet → 移动热点」开热点，手机连热点，刷新本页用新出现的地址。</li>
+        <li>自检：手机浏览器打开 <code>http://电脑地址:8123/check</code>，能显示「✅ 网络已连通」就说明手机到电脑是通的。</li>
+        <li>服务器窗口会打印访问记录：出现「📱 外部设备」说明手机已经连到电脑；没有记录说明是网络/防火墙问题。</li>
+      </ol>
+    </details>
+
+    <ul id="lobby-players" class="lobby-players"></ul>
+
+    <div id="lobby-spectators-wrap" class="lobby-spectators-wrap" hidden>
+      <div class="lobby-spectators-title">👀 观战席</div>
+      <ul id="lobby-spectators" class="lobby-spectators"></ul>
+    </div>
+
+    <p id="lobby-hint" class="hint"></p>
+    <button id="btn-start" class="btn primary big" hidden>开始游戏</button>
+  </div>
+</section>
+
+<!-- ================= 牌桌 ================= -->
+<section id="screen-game" class="screen" hidden>
+  <header class="game-top">
+    <div class="top-left">
+      <button id="btn-leave" class="btn ghost small">← 退出</button>
+      <span id="game-mode-badge" class="top-chip"></span>
+    </div>
+    <div class="top-center">
+      <span id="game-round" class="top-chip">第 1 局</span>
+      <span id="game-target" class="top-chip">目标 7 ❤</span>
+    </div>
+    <div class="top-right">
+      <button id="btn-share" class="btn ghost small">复制邀请链接</button>
+    </div>
+  </header>
+
+  <div id="players" class="players"></div>
+  <div id="game-spectators" class="game-spectators" hidden></div>
+
+  <div class="table-mid">
+    <div class="mid-col">
+      <div class="col-title">牌堆</div>
+      <div id="deck-area" class="deck-area"></div>
+    </div>
+    <div class="mid-col discard-col">
+      <div class="col-title">弃牌堆</div>
+      <div id="discard-area" class="discard-area"></div>
+    </div>
+    <div class="mid-col log-col">
+      <div class="col-title">战报</div>
+      <div id="log-area" class="log-area"></div>
+    </div>
+  </div>
+
+  <div id="hand-area" class="hand-area"></div>
+  <div id="action-bar" class="action-bar"></div>
+</section>
+
+<!-- ================= 本机轮流：遮挡 ================= -->
+<div id="pass-screen" class="overlay" hidden>
+  <div class="pass-box">
+    <div class="pass-icon">🙈</div>
+    <p class="pass-tip">请把设备交给</p>
+    <div id="pass-name" class="pass-name">?</div>
+    <button id="btn-pass-continue" class="btn primary big">我是 TA，查看手牌</button>
+  </div>
+</div>
+
+<!-- ================= 结算 ================= -->
+<div id="result-overlay" class="overlay" hidden>
+  <div class="result-box">
+    <div id="result-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="engine.js"></script>
+<script src="qrcode.min.js"></script>
+<script src="client.js"></script>
+</body>
+</html>

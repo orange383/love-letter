@@ -1,0 +1,15 @@
+# Render Blueprint：一键部署「情书 Love Letter」
+# 免费 Web 服务（0.1 CPU / 512MB），新加坡区域（国内访问延迟较低）
+# 部署方式见 DEPLOY.md
+services:
+  - type: web
+    name: love-letter
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: "true"
+    startCommand: "npm start"
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
